@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OfficeAI Studio · 本地 AI 办公工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e5532e'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia' font-size='42' font-weight='bold' fill='white'%3EO%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <button class="brand" id="brand-home" type="button" aria-label="回到演示工坊">
+      <span class="brand-mark">O</span>
+      <span class="brand-text"><b>OfficeAI</b><small>本地 AI 办公工作台</small></span>
+    </button>
+
+    <div class="side-label">WORKBENCH</div>
+    <nav class="nav" aria-label="工具导航">
+      <button class="nav-item active" data-view="slideloom" type="button">
+        <span class="nav-no">01</span>
+        <span class="nav-copy"><b>演示工坊</b><small>SlideLoom · 内容变演示</small></span>
+        <span class="nav-arrow">↗</span>
+      </button>
+      <button class="nav-item" data-view="docatlas" type="button">
+        <span class="nav-no">02</span>
+        <span class="nav-copy"><b>文档智库</b><small>DocAtlas · 和资料对话</small></span>
+        <span class="nav-arrow">↗</span>
+      </button>
+      <button class="nav-item" data-view="dataprism" type="button">
+        <span class="nav-no">03</span>
+        <span class="nav-copy"><b>数据棱镜</b><small>DataPrism · 把表格问出结论</small></span>
+        <span class="nav-arrow">↗</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-note"><span class="pulse"></span>本地运行 · 数据不出机</div>
+    <div class="sidebar-footer">
+      <div class="version">V0.2 · LOCAL-FIRST AI</div>
+      <button class="settings-btn" id="open-settings" type="button">连接你的模型 <span>→</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>AI 办公工作台</span><i>/</i><b id="crumb-current">演示工坊</b></div>
+      <div class="top-actions">
+        <span class="status-pill offline" id="model-status"><i></i><span>离线模式 · 部分能力可用</span></span>
+        <button class="ghost-btn small" id="top-settings" type="button">连接模型</button>
+      </div>
+    </header>
+
+    <div class="views">
+      <!-- ============================== SlideLoom ============================== -->
+      <section class="view active" id="view-slideloom" aria-label="演示工坊 SlideLoom">
+        <div class="view-scroll">
+          <header class="hero">
+            <div>
+              <div class="hero-kicker">SLIDELOOM · 01 / PRESENTATION</div>
+              <h1>把想法，讲成一个<br><em>好故事。</em></h1>
+              <p class="hero-lede">粘贴一份大纲、一篇文章，或者只写一个主题。AI 负责结构、文案和设计；你会得到一份能在浏览器里直接放的演示，以及一份每段文字都能改的 PPTX。</p>
+            </div>
+            <div class="hero-stat">
+              <div class="tiny-label">ONE INPUT · TWO OUTPUTS</div>
+              <div class="hero-stat-line"><span>浏览器演示</span><b>HTML</b></div>
+              <div class="hero-stat-line"><span>原生可编辑</span><b>PPTX</b></div>
+              <div class="hero-stat-foot">不用套模板，不用手动对齐。</div>
+            </div>
+          </header>
+
+          <div class="slideloom-grid">
+            <aside class="composer card-surface">
+              <div class="panel-head"><span class="step-badge">01</span><h2>告诉我们要讲什么</h2></div>
+
+              <label class="field-label" for="sl-content">内容 / 大纲 / 主题 <span id="sl-content-count">0 字</span></label>
+              <textarea id="sl-content" class="textarea" rows="10" placeholder="粘贴 Markdown 大纲、文章正文，或只写一个主题…&#10;&#10;未配置模型时：请提供带标题和要点的 Markdown。&#10;已配置模型时：一个主题也能直接生成。"></textarea>
+              <div class="inline-actions">
+                <button id="sl-load-example" class="text-btn" type="button">载入示例大纲</button>
+                <button id="sl-clear" class="text-btn muted" type="button">清空</button>
+              </div>
+
+              <div class="two-fields">
+                <div>
+                  <label class="field-label" for="sl-audience">受众（可选）</label>
+                  <input id="sl-audience" class="input" type="text" placeholder="例如：产品团队" autocomplete="off">
+                </div>
+                <div>
+                  <label class="field-label" for="sl-slides">目标页数</label>
+                  <select id="sl-slides" class="input select">
+                    <option value="5">5 页</option>
+                    <option value="6">6 页</option>
+                    <option value="8" selected>8 页</option>
+                    <option value="9">9 页</option>
+                    <option value="10">10 页</option>
+                    <option value="12">12 页</option>
+                    <option value="14">14 页</option>
+                    <option value="16">16 页</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="field-label">视觉主题 <span>四选一</span></label>
+              <div id="sl-theme-list" class="theme-list" role="radiogroup" aria-label="视觉主题"></div>
+
+              <button id="sl-generate" class="primary-btn big-btn" type="button"><span>生成演示文稿</span><i>→</i></button>
+              <p class="fineprint" id="sl-mode-hint">未配置模型时，按你给的 Markdown 大纲离线排版；连接模型后，可以直接从主题生成完整内容与演讲备注。</p>
+            </aside>
+
+            <section class="preview-panel card-surface" aria-label="幻灯片预览与导出">
+              <div class="preview-head">
+                <div><span class="step-badge">02</span><h2>预览与导出</h2></div>
+                <div class="preview-actions" id="sl-actions" hidden>
+                  <a id="sl-open-full" class="ghost-btn small" target="_blank" rel="noopener">全屏预览 ↗</a>
+                  <a id="sl-download-html" class="ghost-btn small">HTML</a>
+                  <a id="sl-download-pptx" class="primary-btn small">下载 PPTX</a>
+                </div>
+              </div>
+
+              <div id="sl-empty" class="preview-empty">
+                <div class="stacked-paper" aria-hidden="true">
+                  <div class="paper p3"></div>
+                  <div class="paper p2"></div>
+                  <div class="paper p1">
+                    <span class="paper-label">OFFICEAI · SLIDELOOM</span>
+                    <strong>你的故事，<br>从这里开始。</strong>
+                    <i></i>
+                  </div>
+                </div>
+                <div class="empty-copy">
+                  <b>右边会出现一份真正的演示文稿</b>
+                  <p>支持键盘翻页、全屏播放、打印成 PDF；同时导出每条文字都能编辑的 PPTX。</p>
+                  <button id="sl-sample" class="text-btn" type="button">先看一份成品示例 →</button>
+                </div>
+              </div>
+
+              <div id="sl-loading" class="preview-loading" hidden>
+                <div class="loading-orbit" aria-hidden="true"></div>
+                <b id="sl-loading-title">正在把内容排成演示…</b>
+                <p id="sl-loading-step">阅读材料 · 设计结构 · 排版</p>
+              </div>
+
+              <div id="sl-result" class="preview-result" hidden>
+                <div class="result-meta">
+                  <div>
+                    <span class="meta-chip" id="sl-mode-chip">离线排版</span>
+                    <b id="sl-deck-title"></b>
+                    <span id="sl-deck-sub"></span>
+                  </div>
+                </div>
+                <div class="result-warning" id="sl-warning" hidden></div>
+                <div class="iframe-shell"><iframe id="sl-frame" title="演示文稿预览" loading="lazy"></iframe></div>
+                <div class="preview-foot">
+                  <span>在预览里按 ← → 翻页，按 F 全屏。</span>
+                  <button id="sl-back-edit" class="text-btn muted" type="button">回到编辑</button>
+                </div>
+              </div>
+
+              <div id="sl-error" class="error-box" hidden></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== DocAtlas ============================== -->
+      <section class="view" id="view-docatlas" aria-label="文档智库 DocAtlas">
+        <div class="view-scroll">
+          <header class="hero compact">
+            <div>
+              <div class="hero-kicker">DOCATLAS · 02 / KNOWLEDGE</div>
+              <h1>你的资料，<br><em>值得被问出来。</em></h1>
+              <p class="hero-lede">把 PDF、Word、PPT、Excel、Markdown 放进来。DocAtlas 先找出最相关的原文，再让模型合成回答——每个结论都能回到出处，而不是一次“看起来很对”的幻觉。</p>
+            </div>
+            <div class="hero-badge">RETRIEVAL · LOCAL-FIRST<b>原文 → 检索 → 引用</b></div>
+          </header>
+
+          <div class="docatlas-grid">
+            <aside class="library card-surface">
+              <div class="panel-head">
+                <span class="step-badge">01</span><h2>资料库</h2>
+                <span class="count-badge" id="da-doc-count">0 份</span>
+              </div>
+
+              <div id="da-dropzone" class="dropzone" tabindex="0" role="button" aria-label="上传资料">
+                <div class="drop-icon" aria-hidden="true">＋</div>
+                <b>拖入文件，或点击上传</b>
+                <small>PDF · DOCX · PPTX · XLSX · MD · TXT · HTML<br>单个文件最大 30 MB</small>
+                <input id="da-file" type="file" multiple hidden
+                  accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.markdown,.html,.htm,.csv,.tsv,.json,.jsonl,.log,.rst,.yml,.yaml,.xml">
+              </div>
+              <button id="da-load-sample" class="text-btn" type="button">载入示例资料 <span>→</span></button>
+
+              <div id="da-library-list" class="doc-list"></div>
+              <div class="library-foot">文件与索引只留在本机 <code>.officeai/docatlas</code>。支持文本型 PDF；扫描件暂不 OCR。</div>
+            </aside>
+
+            <section class="chat-panel card-surface" aria-label="资料问答">
+              <div class="chat-head">
+                <span class="chat-head-dot"></span>
+                <div>
+                  <b>向资料提问</b>
+                  <small id="da-chat-sub">先导入资料，再开始对话</small>
+                </div>
+                <button id="da-clear-chat" class="text-btn muted" type="button">清空对话</button>
+              </div>
+
+              <div id="da-messages" class="messages" aria-live="polite">
+                <div class="welcome-message" id="da-welcome">
+                  <div class="welcome-orb">?</div>
+                  <h3>让答案回到原文</h3>
+                  <p>上传你的项目文档、产品手册或研究资料。我会用 <code>[1]</code> 这样的编号标注每一个来源，点击就能看到原文片段。</p>
+                  <div class="prompt-chips" id="da-suggestions">
+                    <button class="prompt-chip" type="button" data-q="这份资料主要讲了什么？">这份资料主要讲了什么？</button>
+                    <button class="prompt-chip" type="button" data-q="有哪些关键结论？">有哪些关键结论？</button>
+                    <button class="prompt-chip" type="button" data-q="资料里还有哪些没解决的问题？">还有哪些没解决的问题？</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chat-composer">
+                <textarea id="da-question" rows="1" placeholder="关于这些资料，你想知道什么？"></textarea>
+                <button id="da-ask" class="send-btn" type="button" aria-label="发送问题">↑</button>
+              </div>
+              <div class="chat-foot">答案只依据检索到的原文片段生成 · 引用可展开查看出处 · 不配置模型时返回原文摘录</div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== DataPrism ============================== -->
+      <section class="view" id="view-dataprism" aria-label="数据棱镜 DataPrism">
+        <div class="view-scroll">
+          <header class="hero compact">
+            <div>
+              <div class="hero-kicker">DATAPRISM · 03 / SPREADSHEET</div>
+              <h1>上传一张表，<br><em>直接问出结论。</em></h1>
+              <p class="hero-lede">不用背函数，也不用等 IT 排期。DataPrism 先自动做一遍数据体检，再把你的一句话变成可核对的聚合分析——数字由 pandas 真实计算，图表马上出来，模型只负责理解问题，不执行任何代码。</p>
+            </div>
+            <div class="hero-badge">TRUSTWORTHY ANALYTICS<b>先算数，再说话</b></div>
+          </header>
+
+          <div class="dataprism-grid">
+            <aside class="data-side card-surface">
+              <div class="panel-head">
+                <span class="step-badge">01</span><h2>数据源</h2>
+                <span class="count-badge" id="dp-dataset-count">0 个</span>
+              </div>
+
+              <div id="dp-dropzone" class="dropzone compact" tabindex="0" role="button" aria-label="上传表格">
+                <div class="drop-icon" aria-hidden="true">＋</div>
+                <b>上传 CSV / XLSX</b>
+                <small>拖进来也可以 · 30 MB 以内</small>
+                <input id="dp-file" type="file" accept=".csv,.tsv,.xlsx,.xlsm" hidden>
+              </div>
+              <button id="dp-load-sample" class="text-btn" type="button">载入示例数据：精品咖啡店销售 <span>→</span></button>
+
+              <div id="dp-dataset-list" class="dataset-list"></div>
+              <div id="dp-insights" class="insight-list"></div>
+            </aside>
+
+            <section class="analysis-main">
+              <div id="dp-empty" class="analysis-empty card-surface">
+                <div class="empty-symbol">∿</div>
+                <h3>从一份表格开始</h3>
+                <p>上传 CSV 或 Excel，或先点左侧的「载入示例数据」。你会马上拿到一份字段体检、几组可以直接点的分析问题，以及一张随时可以核对的图表。</p>
+              </div>
+
+              <div id="dp-workspace" hidden>
+                <div class="dataset-hero card-surface">
+                  <div class="dataset-title-row">
+                    <div>
+                      <span class="tiny-label">CURRENT DATASET</span>
+                      <h2 id="dp-title"></h2>
+                      <span id="dp-meta"></span>
+                    </div>
+                  </div>
+                  <div class="kpi-strip" id="dp-kpis"></div>
+                </div>
+
+                <div class="profile-card card-surface">
+                  <div class="card-head"><span>字段体检</span><small>逐列画像 · 不需要模型</small></div>
+                  <div id="dp-columns" class="columns-grid"></div>
+                </div>
+
+                <div class="ask-card card-surface">
+                  <div class="ask-head">
+                    <div><span class="tiny-label">ASK IN PLAIN LANGUAGE</span><h2>直接问这张表</h2></div>
+                    <span class="mode-tag offline" id="dp-question-mode">建议问题 · 离线可算</span>
+                  </div>
+                  <div class="ask-row">
+                    <input id="dp-question" class="input" type="text" autocomplete="off" placeholder="例如：各地区的销售额合计是多少？">
+                    <button id="dp-ask" class="primary-btn" type="button">分析 <span>→</span></button>
+                  </div>
+                  <div id="dp-suggestions" class="suggestion-grid"></div>
+                  <p class="fineprint" id="dp-ask-hint">没有配置模型时，可以直接点上面的建议问题——每个问题都带着预先定义好的安全分析计划。</p>
+                </div>
+
+                <div id="dp-analysis-empty" class="analysis-placeholder card-surface">选一个建议问题，或在上面输入你的问题。结果会显示在这里：一句结论、一张图、一份可以展开的明细表。</div>
+                <div id="dp-result" class="result-card card-surface" hidden>
+                  <div class="result-kicker">ANALYSIS RESULT</div>
+                  <h3 id="dp-result-title"></h3>
+                  <p class="result-why" id="dp-result-why"></p>
+                  <p class="answer-text" id="dp-answer"></p>
+                  <div id="dp-chart" class="chart-wrap"></div>
+                  <details id="dp-table-wrap" class="table-wrap">
+                    <summary>查看明细数据</summary>
+                    <div id="dp-table" class="table-scroll"></div>
+                  </details>
+                  <div class="result-foot">
+                    <span id="dp-result-count"></span>
+                    <button id="dp-copy" class="text-btn muted" type="button">复制结论</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ============================== Settings modal ============================== -->
+<div class="modal-backdrop" id="settings-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="settings-title">连接你的模型</h2>
+        <p>接任意 OpenAI 兼容接口：DeepSeek、OpenAI、Ollama、vLLM、OpenRouter 都可以。配置只保存在这个浏览器的 localStorage，每次请求直接发给本机后端，不经过任何第三方。</p>
+      </div>
+      <button class="icon-btn" id="settings-close" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <div class="form-row">
+      <label for="set-base">Base URL <span style="font-weight:500;color:var(--muted)">（需包含 /v1，或由服务端自动尝试）</span></label>
+      <input id="set-base" class="input" type="url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+      <small>例：DeepSeek → https://api.deepseek.com/v1；Ollama → http://127.0.0.1:11434/v1；OpenAI → https://api.openai.com/v1</small>
+    </div>
+    <div class="form-row">
+      <label for="set-model">模型名称</label>
+      <input id="set-model" class="input" type="text" placeholder="例如：deepseek-chat / qwen2.5:14b / gpt-4o-mini" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="form-row">
+      <label for="set-key">API Key <span style="font-weight:500;color:var(--muted)">（本地模型可留空）</span></label>
+      <input id="set-key" class="input" type="password" placeholder="sk-…" autocomplete="new-password" spellcheck="false">
+    </div>
+    <p class="provider-env-note" id="provider-env-note"></p>
+
+    <div class="test-result" id="test-result" hidden></div>
+
+    <div class="modal-actions">
+      <div class="left">
+        <button class="ghost-btn small" id="settings-test" type="button">测试连接</button>
+        <button class="text-btn muted" id="settings-clear" type="button">清除本地配置</button>
+      </div>
+      <button class="primary-btn" id="settings-save" type="button">保存并关闭 <span>→</span></button>
+    </div>
+    <p class="fineprint">不想配置模型也能用：SlideLoom 可以按 Markdown 大纲离线排版，DocAtlas 返回原文摘录，DataPrism 的建议问题照常计算。只有 AI 生成 / 自然语言问表需要模型。</p>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+<script src="/slideloom.js"></script>
+<script src="/docatlas.js"></script>
+<script src="/dataprism.js"></script>
+</body>
+</html>

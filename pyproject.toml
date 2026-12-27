@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "officeai-studio"
+version = "0.2.0"
+description = "Local-first AI office studio: turn content into slide decks, chat with your documents, and analyze spreadsheets."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "OfficeAI Studio contributors" }]
+dependencies = [
+  "python-pptx>=1.0",
+  "pandas>=2.0",
+  "openpyxl>=3.1",
+  "pypdf>=4.0",
+  "python-docx>=1.1",
+]
+
+[project.scripts]
+officeai = "officeai.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/weidec/office-ai-studio"
+Repository = "https://github.com/weidec/office-ai-studio"
+Issues = "https://github.com/weidec/office-ai-studio/issues"
+
+[tool.setuptools.packages.find]
+include = ["officeai*"]
+
+[tool.setuptools.package-data]
+officeai = ["static/*"]
